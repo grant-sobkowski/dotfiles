@@ -85,7 +85,6 @@ vim.o.confirm = true
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
 vim.o.expandtab = true
-vim.cmd("colorscheme retrobox")
 
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
@@ -339,9 +338,6 @@ require("lazy").setup({
 			},
 			{ "nvim-telescope/telescope-ui-select.nvim" },
 			{ "nvim-telescope/telescope-file-browser.nvim" },
-
-			-- Useful for getting pretty icons, but requires a Nerd Font.
-			{ "nvim-tree/nvim-web-devicons", enabled = vim.g.have_nerd_font },
 		},
 		config = function()
 			--  :Telescope help_tags
@@ -593,47 +589,6 @@ require("lazy").setup({
 			local servers = {
 				-- clangd = {},
 				-- gopls = {},
-				pyright = {
-					settings = {
-						python = {
-							analysis = {
-								autoSearchPaths = true,
-								useLibraryCodeForTypes = true,
-								diagnosticMode = "workspace",
-								typeCheckingMode = "off",
-								diagnosticSeverityOverrides = {
-									reportUnusedImport = "none",
-									reportUnusedVariable = "none",
-									reportDuplicateImport = "none",
-									reportWildcardImportFromLibrary = "none",
-								},
-							},
-						},
-					},
-					before_init = function(_, config)
-						-- Search for .venv in current directory and parent directories
-						local function find_venv(path)
-							local venv_path = path .. "/.venv/bin/python"
-							if vim.fn.filereadable(venv_path) == 1 then
-								return venv_path
-							end
-							local parent = vim.fn.fnamemodify(path, ":h")
-							if parent == path then -- reached root
-								return nil
-							end
-							return find_venv(parent)
-						end
-
-						-- Start search from current buffer's directory or cwd
-						local start_path = vim.fn.getcwd()
-						local venv_python = find_venv(start_path)
-
-						if venv_python then
-							config.settings.python.pythonPath = venv_python
-							vim.notify("Using venv: " .. venv_python, vim.log.levels.INFO, { timeout = 1000 })
-						end
-					end,
-				},
 				-- rust_analyzer = {},
 				-- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
 
@@ -663,7 +618,6 @@ require("lazy").setup({
 			local ensure_installed = vim.tbl_keys(servers or {})
 			vim.list_extend(ensure_installed, {
 				"stylua", -- Used to format Lua code
-				"mypy", -- Used to type-check Python code
 			})
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
@@ -913,6 +867,38 @@ require("lazy").setup({
 			})
 		end,
 	},
+	--
+	-- {
+	-- 	"sainnhe/sonokai",
+	-- 	lazy = false,
+	-- 	priority = 1000,
+	-- 	config = function()
+	-- 		-- Optionally configure and load the colorscheme
+	-- 		-- directly inside the plugin declaration.
+	-- 		vim.g.sonokai_enable_italic = true
+	-- 		vim.cmd.colorscheme("sonokai")
+	-- 	end,
+	-- },
+	--
+	-- {
+	-- 	"olimorris/onedarkpro.nvim",
+	-- 	config = function()
+	-- 		vim.cmd.colorscheme("onedark")
+	-- 	end,
+	-- 	options = {
+	-- 		transparency = true,
+	-- 		highlight_inactive_windows = true,
+	-- 	},
+	-- 	priority = 1000, -- Ensure it loads first
+	-- },
+
+	{
+		"tribela/transparent.nvim",
+		event = "VimEnter",
+		config = function()
+			vim.cmd.colorscheme("retrobox")
+		end,
+	},
 
 	-- Comment boxes plugin
 	-- :CB(pos)(justify)(type)
@@ -1014,6 +1000,9 @@ require("lazy").setup({
 		},
 	},
 
+	-- Color themes
+	{ "rose-pine/neovim", name = "rose-pine" },
+
 	-- NOTE: Next step on your Neovim journey: Add/Configure additional plugins for Kickstart
 	--
 	--  Here are some example plugins that I've included in the Kickstart repository.
@@ -1021,7 +1010,7 @@ require("lazy").setup({
 	--
 	-- require 'kickstart.plugins.debug',
 	-- require 'kickstart.plugins.indent_line',
-	require 'kickstart.plugins.lint',
+	require("kickstart.plugins.lint"),
 	-- require 'kickstart.plugins.autopairs',
 	require("kickstart.plugins.neo-tree"),
 	-- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
