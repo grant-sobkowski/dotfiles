@@ -10,6 +10,22 @@ return {
     'nvim-tree/nvim-web-devicons', -- optional, but recommended
   },
   lazy = false, -- neo-tree will lazily load itself
+  opts = {
+    filesystem = {
+      components = {
+        name = function(config, node, state)
+          local result = require('neo-tree.sources.common.components').name(config, node, state)
+          if node:get_depth() == 1 and node.type == 'directory' then
+            local branch = vim.system({ 'git', '-C', node.path, 'rev-parse', '--abbrev-ref', 'HEAD' }, { text = true }):wait()
+            if branch.code == 0 then
+              result.text = vim.fn.fnamemodify(node.path, ':t') .. ' (' .. vim.trim(branch.stdout) .. ')'
+            end
+          end
+          return result
+        end,
+      },
+    },
+  },
   init = function()
     -- Called via `nvim -c NeotreeOnStartup` to show the sidebar on launch.
     -- Deferred past VimEnter so it doesn't race with the dashboard plugin
